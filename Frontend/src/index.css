@@ -1,0 +1,4 @@
+/* Frontend basic styles so the app looks ok without Tailwind */
+body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; }
+input { padding: 6px 8px; margin: 6px 4px; }
+button { padding: 6px 10px; margin: 6px 4px; cursor: pointer; }
