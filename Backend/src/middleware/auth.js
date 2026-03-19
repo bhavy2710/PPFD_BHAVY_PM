@@ -1,27 +1,36 @@
-const jwt = require("jsonwebtoken");
-const { User } = require("../models");
+import jwt from "jsonwebtoken";
+import { User } from "../models/index.js";
 
-module.exports = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({ error: "No token provided" });
-  }
-
-  const token = authHeader.split(" ")[1];
-
+const authMiddleware = async (req, res, next) => {
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const auth = req.headers.authorization;
 
-    const user = await User.findByPk(decoded.id);
+    if (!auth) {
+      return res.status(401).json({ message: "No token" });
+    }
+
+    const token = auth.split(" ")[1];
+
+    const payload = jwt.verify(
+      token,
+      process.env.JWT_SECRET || "secret"
+    );
+
+    const user = await User.findByPk(payload.id);
 
     if (!user) {
-      return res.status(401).json({ error: "User not found" });
+      return res.status(401).json({ message: "Invalid token" });
     }
 
     req.user = user;
     next();
-  } catch (error) {
-    return res.status(401).json({ error: "Invalid token" });
+
+  } catch (err) {
+    return res.status(401).json({
+      message: "Auth failed",
+      error: err.message
+    });
   }
 };
+
+export default authMiddleware;

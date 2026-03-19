@@ -1,22 +1,28 @@
-require('dotenv').config();
-const express = require('express');
-const bodyParser = require('body-parser');
-const cors = require('cors');
-const { sequelize } = require('./models');
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
 
-const authRoutes = require('./routes/auth');
-const projectRoutes = require('./routes/projects');
+import authRoutes from "./routes/auth.js";
+import projectRoutes from "./routes/projects.js";
+
+dotenv.config();
 
 const app = express();
+
+// ✅ middleware
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 
-app.use('/api/auth', authRoutes);
-app.use('/api/projects', projectRoutes);
+// test route
+app.get("/", (req, res) => {
+  res.send("Server running");
+});
 
-const PORT = process.env.PORT || 4000;
+// ✅ CONNECT ROUTES (MOST IMPORTANT)
+app.use("/api", authRoutes);
+app.use("/api/projects", projectRoutes);
 
-sequelize.authenticate().then(()=>{
-  console.log('DB connected');
-  app.listen(PORT, ()=>console.log(`Server running on ${PORT}`));
-}).catch(err=>console.error('DB error', err));
+// server
+app.listen(5000, () => {
+  console.log("Server started on port 5000");
+});

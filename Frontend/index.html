@@ -1,12 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PPFD Project Manager</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPFD Project</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background-color: #f5f7fb;
+    }
+
+    header {
+      background-color: #222;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    img {
+      max-width: 180px;
+      display: block;
+      margin: 20px auto;
+    }
+
+    #root {
+      padding: 20px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- Header -->
+
+  <header>
+    <h1>PPFD Project 🚀</h1>
+  </header>
+
+  <!-- ✅ Logo (Put your image in /public/logo.png) -->
+
+  <img src="/logo.png" alt="Project Logo" />
+
+  <!-- React Root -->
+
+  <div id="root"></div>
+
+  <!-- React App Entry -->
+
+  <script type="module" src="/src/main.jsx"></script>
+
+</body>
 </html>

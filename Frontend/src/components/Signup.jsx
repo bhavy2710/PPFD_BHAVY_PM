@@ -1,47 +1,71 @@
 import React, { useState } from "react";
-import API from "../services/api";
+import API, { setToken } from "../services/api";
 
-export default function Signup({ setToken }) {
+export default function Signup({ setToken: setAppToken }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [err, setErr] = useState("");
 
-  const doSignup = async () => {
+  async function handle(e) {
+    e.preventDefault();
+
     try {
-      const res = await API.post("/auth/signup", { name, email, password });
+      // ✅ FIXED ROUTE
+      const res = await API.post("/signup", {
+        name,
+        email,
+        password
+      });
+
       const token = res.data.token;
-      if (token) {
-        localStorage.setItem("token", token);
-        setToken(token);
-        API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-        window.location.href = "/projects";
-      } else {
-        alert("Signup failed");
-      }
-    } catch (e) {
-      console.error(e);
-      alert("Signup error (maybe email exists).");
+
+      // ✅ store token
+      localStorage.setItem("token", token);
+
+      // ✅ set token globally
+      setToken(token);
+
+      // optional app-level state
+      if (setAppToken) setAppToken(token);
+
+      // ✅ redirect
+      window.location.href = "/projects";
+
+    } catch (error) {
+      console.error(error);
+      setErr(error.response?.data?.message || error.message);
     }
-  };
+  }
 
   return (
-    <div style={{ padding: 16 }}>
-      <h2>Signup</h2>
-      <div>
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div>
-        <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      </div>
-      <div>
+    <div style={{ maxWidth: 420 }}>
+      <h3>Signup</h3>
+
+      <form onSubmit={handle}>
+        <label>Name</label>
         <input
-          placeholder="Password"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+
+        <label>Email</label>
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <label>Password</label>
+        <input
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-      </div>
-      <button onClick={doSignup}>Signup</button>
+
+        <button type="submit">Signup</button>
+      </form>
+
+      {err && <div style={{ color: "red" }}>{err}</div>}
     </div>
   );
 }

@@ -1,14 +1,20 @@
-const { Sequelize } = require("sequelize");
+import sequelize from "../config/db.js";
+import UserModel from "./user.js";
+import ProjectModel from "./project.js";
 
-const sequelize = new Sequelize({
-  dialect: "sqlite",
-  storage: "database.sqlite"
+// initialize models
+const User = UserModel(sequelize);
+const Project = ProjectModel(sequelize);
+
+// associations
+User.hasMany(Project, {
+  foreignKey: "ownerId",
+  as: "projects",
 });
 
-const User = require("./user")(sequelize);
-const Project = require("./project")(sequelize);
+Project.belongsTo(User, {
+  foreignKey: "ownerId",
+  as: "owner",
+});
 
-User.hasMany(Project, { foreignKey: "ownerId" });
-Project.belongsTo(User, { foreignKey: "ownerId" });
-
-module.exports = { sequelize, User, Project };
+export { sequelize, User, Project };

@@ -1,50 +1,134 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, useNavigate, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+
 import Projects from "./components/Projects";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
-import { setToken } from "./services/api";
+import CreateProject from "./components/CreateProject";
 
-function App() {
-  const [token, setTok] = useState(localStorage.getItem("token") || null);
+import { setToken as apiSetToken } from "./services/api";
 
-  useEffect(() => {
-    setToken(token);
-  }, [token]);
-
+// Page animation wrapper
+function PageWrapper({ children }) {
   return (
-    <BrowserRouter>
-      <nav style={{ padding: 12, background: "#1f2937", color: "white" }}>
-        <Link to="/" style={{ marginRight: 12, color: "white" }}>Home</Link>
-        <Link to="/projects" style={{ marginRight: 12, color: "white" }}>Projects</Link>
-        {!token ? (
-          <>
-            <Link to="/login" style={{ marginRight: 12, color: "white" }}>Login</Link>
-            <Link to="/signup" style={{ color: "white" }}>Signup</Link>
-          </>
-        ) : (
-          <button
-            onClick={() => {
-              localStorage.removeItem("token");
-              setTok(null);
-              setToken(null);
-              window.location.href = "/";
-            }}
-            style={{ marginLeft: 12 }}
-          >
-            Logout
-          </button>
-        )}
-      </nav>
-
-      <Routes>
-        <Route path="/" element={<div style={{ padding: 16 }}>Welcome to Project Manager</div>} />
-        <Route path="/login" element={<Login setToken={setTok} />} />
-        <Route path="/signup" element={<Signup setToken={setTok} />} />
-        <Route path="/projects" element={<Projects />} />
-      </Routes>
-    </BrowserRouter>
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -40 }}
+      transition={{ duration: 0.4 }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
-export default App;
+export default function App() {
+  const [token, setTok] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    if (savedToken) {
+      setTok(savedToken);
+      apiSetToken(savedToken);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (token) {
+      apiSetToken(token);
+    }
+  }, [token]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setTok("");
+    apiSetToken("");
+    navigate("/");
+  };
+
+  return (
+    <div className="container">
+      <nav style={{ marginBottom: 20 }}>
+        <img
+          src="/logo.png"
+          alt="Project Logo"
+          style={{ width: "40px", marginRight: "10px" }}
+        />
+
+        <Link to="/">Home</Link> |{" "}
+        <Link to="/projects">Projects</Link>
+
+        {token && (
+          <>
+            {" | "}
+            <Link to="/create">Create Project</Link>
+          </>
+        )}
+
+        {token ? (
+          <button onClick={handleLogout} style={{ marginLeft: 10 }}>
+            Logout
+          </button>
+        ) : (
+          <>
+            {" | "}
+            <Link to="/login">Login</Link> |{" "}
+            <Link to="/signup">Signup</Link>
+          </>
+        )}
+      </nav>
+
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route
+            path="/"
+            element={
+              <PageWrapper>
+                <h2>Welcome to PPFD 🚀</h2>
+              </PageWrapper>
+            }
+          />
+
+          <Route
+            path="/projects"
+            element={
+              <PageWrapper>
+                <Projects />
+              </PageWrapper>
+            }
+          />
+
+          <Route
+            path="/login"
+            element={
+              <PageWrapper>
+                <Login setToken={setTok} />
+              </PageWrapper>
+            }
+          />
+
+          <Route
+            path="/signup"
+            element={
+              <PageWrapper>
+                <Signup setToken={setTok} />
+              </PageWrapper>
+            }
+          />
+
+          <Route
+            path="/create"
+            element={
+              <PageWrapper>
+                {token ? <CreateProject /> : <h3>Please login first 🔒</h3>}
+              </PageWrapper>
+            }
+          />
+        </Routes>
+      </AnimatePresence>
+    </div>
+  );
+}
